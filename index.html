@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lab Management System</title>
+
+<style>
+*{box-sizing:border-box;font-family:Segoe UI,Arial}
+body{margin:0;background:#f2f5f9}
+
+/* HEADER */
+.header{
+    position:fixed;top:0;right:0;
+    padding:12px 20px;z-index:100
+}
+.logout{
+    background:#e63946;color:#fff;
+    border:none;padding:8px 16px;
+    border-radius:6px;cursor:pointer
+}
+
+/* PAGES */
+.container{
+    display:none;
+    min-height:100vh;
+    padding-top:80px;
+    text-align:center;
+    animation:fade .3s ease
+}
+@keyframes fade{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1}
+}
+
+/* LOGIN */
+.box{
+    width:360px;background:#fff;
+    padding:25px;margin:80px auto;
+    border-radius:10px;
+    box-shadow:0 8px 18px rgba(0,0,0,.1)
+}
+input,textarea{
+    width:100%;padding:10px;
+    margin:10px 0;border-radius:6px;
+    border:1px solid #ccc
+}
+button{
+    width:100%;padding:10px;
+    background:#457b9d;color:#fff;
+    border:none;border-radius:6px;
+    cursor:pointer
+}
+
+/* DASH GRID */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:20px;width:90%;
+    max-width:900px;margin:40px auto
+}
+.card{
+    background:#fff;
+    border-radius:12px;
+    padding:30px 10px;
+    cursor:pointer;
+    box-shadow:0 4px 12px rgba(0,0,0,.1);
+    transition:.2s
+}
+.card:hover{transform:translateY(-5px)}
+
+.i1{background:#952a41}
+.i2{background:#5c9661}
+.i3{background:#c282a9}
+.i4{background:#a6bd81}
+.i5{background:#6f5b8e}
+
+.icon{font-size:36px;margin-bottom:10px}
+
+/* TABLE */
+table{
+    width:70%;margin:30px auto;
+    border-collapse:collapse;background:#fff
+}
+th,td{padding:10px;border-bottom:1px solid #ddd}
+th{background:#457b9d;color:#fff}
+
+canvas{background:#fff;margin-top:20px;border-radius:10px}
+
+.back{
+    margin-top:20px;
+    color:#457b9d;
+    cursor:pointer;display:inline-block
+}
+.list{width:300px;margin:auto;text-align:left}
+.list div{padding:8px;border-bottom:1px solid #ccc;cursor:pointer}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header" id="header" style="display:none">
+<button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<!-- LOGIN -->
+<div class="container" id="login" style="display:block">
+<div class="box">
+<h2>Login</h2>
+<input id="uid" placeholder="Student ID (s.xxx) / Teacher ID (t.xxx)">
+<input type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+</div>
+</div>
+
+<!-- STUDENT -->
+<div class="container" id="studentLab">
+<h2>Select Lab</h2>
+<div class="grid">
+<div class="card i1" onclick="openStudentDash('Java')">☕ Java</div>
+<div class="card i2" onclick="openStudentDash('C')">💻 C</div>
+<div class="card i3" onclick="openStudentDash('Python')">🐍 Python</div>
+<div class="card i4" onclick="openStudentDash('DBMS')">🗄️ DBMS</div>
+<div class="card i5" onclick="openStudentDash('OS')">🖥️ OS</div>
+</div>
+</div>
+
+<div class="container" id="studentDash">
+<h2 id="labTitle"></h2>
+<div class="grid">
+<div class="card i1" onclick="show('upload')"><div class="icon">📤</div>Upload</div>
+<div class="card i2" onclick="show('past')"><div class="icon">📂</div>Submissions</div>
+<div class="card i3" onclick="showMarks()"><div class="icon">📊</div>Marks</div>
+<div class="card i4" onclick="show('doubts')"><div class="icon">❓</div>Doubts</div>
+</div>
+</div>
+
+<div class="container" id="upload">
+<h2>Upload Assignment</h2>
+<input type="file">
+<button>Submit</button>
+<div class="back" onclick="show('studentDash')">⬅ Back</div>
+</div>
+
+<div class="container" id="past">
+<h2>Past Submissions</h2>
+<p>Week 1, Week 2, Week 3</p>
+<div class="back" onclick="show('studentDash')">⬅ Back</div>
+</div>
+
+<div class="container" id="marks">
+<h2>Weekly Marks</h2>
+<table>
+<tr><th>Week</th><th>Marks</th></tr>
+<tr><td>1</td><td>80</td></tr>
+<tr><td>2</td><td>85</td></tr>
+<tr><td>3</td><td>90</td></tr>
+</table>
+<canvas id="chart" width="400" height="200"></canvas>
+<div class="back" onclick="show('studentDash')">⬅ Back</div>
+</div>
+
+<div class="container" id="doubts">
+<h2>Ask Doubt</h2>
+<textarea rows="4"></textarea>
+<button>Send</button>
+<div class="back" onclick="show('studentDash')">⬅ Back</div>
+</div>
+
+<!-- TEACHER -->
+<div class="container" id="teacherSections">
+<h2>Sections Handled</h2>
+<div class="grid">
+<div class="card i1" onclick="openSection('CSE A')">CSE A</div>
+<div class="card i2" onclick="openSection('CSE B')">CSE B</div>
+<div class="card i3" onclick="openSection('CAI 2')">CAI 2</div>
+<div class="card i4" onclick="openSection('ECE 2')">ECE 2</div>
+</div>
+</div>
+
+<div class="container" id="teacherDash">
+<h2 id="secTitle"></h2>
+<div class="grid">
+<div class="card i1" onclick="show('tSub')"><div class="icon">📂</div>Submissions</div>
+<div class="card i2" onclick="show('tDoubts')"><div class="icon">❓</div>Doubts</div>
+<div class="card i3" onclick="show('tMarks')"><div class="icon">📊</div>Marks</div>
+</div>
+</div>
+
+<div class="container" id="tSub">
+<h2>Students</h2>
+<div class="list">
+<div onclick="openEval('s.101')">s.101</div>
+<div onclick="openEval('s.102')">s.102</div>
+</div>
+<div class="back" onclick="show('teacherDash')">⬅ Back</div>
+</div>
+
+<div class="container" id="studentEval">
+<h2 id="studTitle"></h2>
+<p>Assignment 1</p>
+<button>View File</button>
+<input placeholder="Assign Marks">
+<button onclick="alert('AI Suggested Marks: 85')">🤖 AI Review</button>
+<div class="back" onclick="show('tSub')">⬅ Back</div>
+</div>
+
+<div class="container" id="tDoubts">
+<h2>Student Doubts</h2>
+<div class="list">
+<div onclick="reply('s.101')">s.101</div>
+</div>
+<div class="back" onclick="show('teacherDash')">⬅ Back</div>
+</div>
+
+<div class="container" id="reply">
+<h2 id="dTitle"></h2>
+<textarea rows="4"></textarea>
+<button>Send Reply</button>
+<div class="back" onclick="show('tDoubts')">⬅ Back</div>
+</div>
+
+<div class="container" id="tMarks">
+<h2>Marks Assigned</h2>
+<table>
+<tr><th>ID</th><th>Marks</th></tr>
+<tr><td>s.101</td><td>85</td></tr>
+<tr><td>s.102</td><td>78</td></tr>
+</table>
+<div class="back" onclick="show('teacherDash')">⬅ Back</div>
+</div>
+
+<script>
+function hideAll(){
+    document.querySelectorAll('.container').forEach(c=>c.style.display='none')
+}
+function show(id){
+    hideAll();document.getElementById(id).style.display='block'
+}
+function login(){
+    let u=uid.value;
+    if(u.startsWith('s.')){
+        header.style.display='block';
+        show('studentLab')
+    }else if(u.startsWith('t.')){
+        header.style.display='block';
+        show('teacherSections')
+    }else msg.innerText='Invalid ID'
+}
+function logout(){
+    hideAll();header.style.display='none';uid.value='';
+    show('login')
+}
+function openStudentDash(l){
+    labTitle.innerText=l+' Lab Dashboard';
+    show('studentDash')
+}
+function openSection(s){
+    secTitle.innerText=s+' Lab Dashboard';
+    show('teacherDash')
+}
+function openEval(id){
+    studTitle.innerText='Submissions of '+id;
+    show('studentEval')
+}
+function reply(id){
+    dTitle.innerText='Doubt from '+id;
+    show('reply')
+}
+function showMarks(){
+    show('marks');
+    let c=chart.getContext('2d');
+    let m=[80,85,90];
+    c.clearRect(0,0,400,200);
+    c.beginPath();c.moveTo(40,20);c.lineTo(40,180);c.lineTo(380,180);c.stroke();
+    m.forEach((v,i)=>{
+        let px=80+i*100,py=180-v;
+        c.beginPath();c.arc(px,py,4,0,6.28);c.fill();
+        if(i){c.beginPath();c.moveTo(80+(i-1)*100,180-m[i-1]);c.lineTo(px,py);c.stroke()}
+    })
+}
+</script>
+
+</body>
+</html>
